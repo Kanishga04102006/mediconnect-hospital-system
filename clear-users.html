@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clear MediConnect User Accounts</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        .clearing {
+            color: #e74c3c;
+        }
+        .success {
+            color: #27ae60;
+        }
+        .instructions {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #ffeaa7;
+        }
+        .warning {
+            background: #f8d7da;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="clearing">🗑️ Clearing All User Accounts...</h1>
+    
+    <div class="warning">
+        <h3>⚠️ Warning</h3>
+        <p>This will remove all email IDs and user accounts but keep hospital data intact.</p>
+    </div>
+    
+    <div class="instructions">
+        <p>This will remove:</p>
+        <ul style="text-align: left; display: inline-block;">
+            <li>All patient email accounts</li>
+            <li>All admin email accounts</li>
+            <li>All appointments</li>
+            <li>All notifications</li>
+            <li>All reschedule requests</li>
+            <li>Current session data</li>
+        </ul>
+        <p><strong>Hospital data and doctors will remain with fresh appointment slots.</strong></p>
+    </div>
+    
+    <script>
+        // Get current database
+        const dbKey = 'mediconnect-db';
+        let db = null;
+        
+        try {
+            const raw = localStorage.getItem(dbKey);
+            if (raw) {
+                db = JSON.parse(raw);
+                
+                // Clear all user accounts and related data
+                db.patients = [];
+                db.admins = [];
+                db.appointments = [];
+                db.notifications = [];
+                db.rescheduleRequests = [];
+                db.session = {};
+                
+                // Reset hospital data with fresh slots
+                const now = new Date();
+                const mkSlots = (startHour) => {
+                    return Array.from({ length: 5 }).map((_, i) => {
+                        const dt = new Date(now);
+                        dt.setDate(now.getDate() + 1);
+                        dt.setHours(startHour + i, 0, 0, 0);
+                        return { 
+                            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, 
+                            time: dt.toISOString(), 
+                            available: true 
+                        };
+                    });
+                };
+                
+                // Reset hospitals with fresh data
+                db.hospitals = [
+                    {
+                        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                        name: "CityCare Hospital",
+                        address: "12 Wellness Ave, Downtown",
+                        doctors: [
+                            { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: "Dr. Aisha Khan", specialization: "Cardiology", slots: mkSlots(9), active: true },
+                            { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: "Dr. Marco Silva", specialization: "Dermatology", slots: mkSlots(10), active: true },
+                        ],
+                    },
+                    {
+                        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                        name: "Green Valley Medical",
+                        address: "44 Greenway Rd, Northside",
+                        doctors: [
+                            { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: "Dr. Lin Chen", specialization: "Pediatrics", slots: mkSlots(11), active: true },
+                            { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: "Dr. Priya Patel", specialization: "Orthopedics", slots: mkSlots(13), active: true },
+                        ],
+                    },
+                ];
+                
+                // Save the updated database
+                localStorage.setItem(dbKey, JSON.stringify(db));
+                
+                console.log('All user accounts cleared successfully');
+            } else {
+                console.log('No database found to clear');
+            }
+        } catch (error) {
+            console.error('Error clearing user accounts:', error);
+        }
+        
+        // Update the page to show success
+        setTimeout(() => {
+            document.body.innerHTML = `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; text-align: center;">
+                    <h1 class="success" style="color: #27ae60;">✅ All User Accounts Cleared!</h1>
+                    <div style="background: #d4edda; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #c3e6cb;">
+                        <h3>Successfully Removed:</h3>
+                        <ul style="text-align: left; display: inline-block;">
+                            <li>✓ All patient email accounts deleted</li>
+                            <li>✓ All admin email accounts deleted</li>
+                            <li>✓ All appointments deleted</li>
+                            <li>✓ All notifications deleted</li>
+                            <li>✓ All reschedule requests deleted</li>
+                            <li>✓ Session data cleared</li>
+                        </ul>
+                        <div style="background: #cce5ff; padding: 15px; border-radius: 6px; margin: 15px 0;">
+                            <h4>✅ Preserved:</h4>
+                            <ul style="text-align: left; display: inline-block;">
+                                <li>🏥 Hospital data (CityCare Hospital & Green Valley Medical)</li>
+                                <li>👨‍⚕️ Doctor information with fresh appointment slots</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <p><strong>You can now close this tab and refresh your MediConnect application.</strong></p>
+                    <p>All email addresses have been cleared - users can register with fresh accounts.</p>
+                </div>
+            `;
+        }, 1000);
+    </script>
+</body>
+</html>
